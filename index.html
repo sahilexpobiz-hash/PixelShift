@@ -1,0 +1,114 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Image Resizer Online – Resize JPG, PNG & WebP</title>
+  <meta name="description" content="Resize images online for free. Change image width and height, keep the aspect ratio, and download JPG, PNG or WebP images. No signup and no uploads.">
+  <meta name="keywords" content="image resizer, resize image online, photo resizer, image size changer, resize JPG, resize PNG, resize WebP">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Free Image Resizer Online">
+  <meta property="og:description" content="Resize JPG, PNG and WebP images in your browser. Free, private and easy to use.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#101827">
+  <style>
+    :root{--bg:#0b1220;--panel:#121d30;--muted:#9eacc2;--text:#f4f7fb;--accent:#7c5cff;--accent2:#28c6a5;--line:#26354c}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1c2850 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{max-width:1080px;margin:auto;padding:28px 20px 70px}.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:58px}.brand{font-weight:800;font-size:20px;letter-spacing:-.5px}.brand span{color:#9b87ff}.pill{color:#b9c7da;border:1px solid var(--line);border-radius:30px;padding:7px 13px;font-size:13px}
+    .hero{text-align:center;max-width:760px;margin:0 auto 32px}.eyebrow{color:#9f91ff;font-weight:700;font-size:13px;letter-spacing:1.6px;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,54px);line-height:1.1;letter-spacing:-2px;margin:13px 0}.hero p{color:var(--muted);font-size:18px;margin:0 auto;max-width:650px}
+    .app{max-width:850px;margin:34px auto 0;background:rgba(18,29,48,.96);border:1px solid #2a3a54;border-radius:22px;padding:25px;box-shadow:0 24px 80px #0006}
+    .drop{border:2px dashed #536582;border-radius:16px;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;cursor:pointer;background:#17243a;transition:.2s}.drop:hover,.drop.drag{border-color:#9b87ff;background:#1b2a45}.upload-icon{font-size:34px}.drop h2{font-size:20px;margin:6px 0}.drop p{color:var(--muted);margin:0 0 14px}.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,var(--accent),#5f8cff);color:white;font-size:14px}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.secondary{background:#263852;color:#eaf0fa}.editor{display:none;margin-top:22px;gap:22px;grid-template-columns:minmax(0,1fr) minmax(260px,.9fr)}.preview{background:#0d1728;border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;align-items:center;justify-content:center;min-height:260px;overflow:hidden}.preview img{max-width:100%;max-height:360px;object-fit:contain}.controls{display:grid;gap:13px;align-content:start}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:#c5d0df;font-size:13px;margin-bottom:5px}.field input,.field select{width:100%;background:#0c1728;color:#fff;border:1px solid #344762;border-radius:9px;padding:11px;font:inherit;min-width:0}.check{display:flex;gap:9px;align-items:center;color:#c5d0df;font-size:14px}.check input{accent-color:var(--accent)}.meta{color:var(--muted);font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap}.status{color:var(--accent2);font-size:13px;min-height:20px}.content{max-width:850px;margin:54px auto 0}.content h2{font-size:25px;letter-spacing:-.6px}.content p,.content li{color:#b6c3d5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.card{border:1px solid var(--line);background:#111d30;border-radius:14px;padding:17px}.card b{display:block;margin-bottom:5px}.faq{border-top:1px solid var(--line);padding:15px 0}.faq h3{font-size:16px;margin:0 0 5px}.faq p{margin:0}.footer{text-align:center;color:#8292aa;font-size:13px;margin-top:55px}
+    @media(max-width:720px){.editor{grid-template-columns:1fr}.nav{margin-bottom:38px}.app{padding:15px}.grid{grid-template-columns:1fr}.hero p{font-size:16px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><div class="brand">Pixel<span>Shift</span></div><div class="pill">Free online image tool</div></nav>
+  <header class="hero">
+    <div class="eyebrow">Fast · Free · Private</div>
+    <h1>Resize Images Online</h1>
+    <p>Change image dimensions in seconds. Resize JPG, PNG and WebP photos without losing control of their proportions.</p>
+  </header>
+
+  <main class="app">
+    <label class="drop" id="drop" for="fileInput">
+      <div><div class="upload-icon">↥</div><h2>Drop your image here</h2><p>or choose a file from your device</p><button class="btn" type="button" id="browseBtn">Choose Image</button><div class="meta">JPG, PNG, WebP · Processed on your device</div></div>
+    </label>
+    <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <section class="editor" id="editor">
+      <div><div class="preview"><img id="preview" alt="Selected image preview"></div><p class="meta" id="fileInfo"></p></div>
+      <div class="controls">
+        <div class="fieldrow">
+          <div class="field"><label for="width">Width (px)</label><input id="width" type="number" min="1" max="12000"></div>
+          <div class="field"><label for="height">Height (px)</label><input id="height" type="number" min="1" max="12000"></div>
+        </div>
+        <label class="check"><input id="lock" type="checkbox" checked> Keep aspect ratio</label>
+        <div class="field"><label for="preset">Quick sizes</label><select id="preset"><option value="">Custom size</option><option value="1920x1080">Full HD – 1920 × 1080</option><option value="1280x720">HD – 1280 × 720</option><option value="1080x1080">Square – 1080 × 1080</option><option value="1080x1350">Instagram portrait – 1080 × 1350</option><option value="1080x1920">Story / Reel – 1080 × 1920</option><option value="800x800">Small square – 800 × 800</option></select></div>
+        <div class="field"><label for="format">Download format</label><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+        <div class="field"><label for="quality">Quality (JPG / WebP): <span id="qualityValue">90%</span></label><input id="quality" type="range" min="10" max="100" value="90"></div>
+        <div class="actions"><button class="btn" id="download" type="button">Download Resized Image</button><button class="btn secondary" id="reset" type="button">Choose Another</button></div>
+        <div class="status" id="status" aria-live="polite"></div>
+        <div class="meta">Your image is not uploaded to a server. Resizing happens locally in your browser.</div>
+      </div>
+    </section>
+  </main>
+
+  <section class="content">
+    <h2>Free image resizer for every need</h2>
+    <p>PixelShift helps you resize pictures for websites, social media, online forms and everyday projects. Set a custom width and height or choose a popular preset, then download your resized image.</p>
+    <div class="grid">
+      <div class="card"><b>Easy to use</b><span class="meta">Upload, enter dimensions and download. No editing experience needed.</span></div>
+      <div class="card"><b>Keep proportions</b><span class="meta">Lock the aspect ratio to avoid stretching or squashing your photo.</span></div>
+      <div class="card"><b>Private by design</b><span class="meta">Images are processed in your browser and are not sent to a server.</span></div>
+    </div>
+    <h2>How to resize an image</h2>
+    <ol><li>Choose a JPG, PNG or WebP image from your device.</li><li>Enter the new width and height in pixels, or select a preset.</li><li>Choose JPG, PNG or WebP as the output format.</li><li>Click “Download Resized Image” to save your file.</li></ol>
+    <h2>Frequently asked questions</h2>
+    <div class="faq"><h3>Is this image resizer free?</h3><p>Yes. You can resize and download images for free without creating an account.</p></div>
+    <div class="faq"><h3>Are my photos uploaded?</h3><p>No. This tool uses your browser to process the image on your device.</p></div>
+    <div class="faq"><h3>Which image formats are supported?</h3><p>You can open JPG, PNG and WebP images and download the resized result in JPG, PNG or WebP format.</p></div>
+    <div class="faq"><h3>Will resizing reduce image quality?</h3><p>Changing dimensions can affect detail. For JPG and WebP, you can also adjust the output quality before downloading.</p></div>
+  </section>
+  <footer class="footer">© 2026 PixelShift · Free Image Resizer Online</footer>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let image = null, originalName = "image";
+  const fileInput=$("fileInput"), drop=$("drop"), editor=$("editor");
+  $("browseBtn").addEventListener("click", e => { e.preventDefault(); fileInput.click(); });
+  fileInput.addEventListener("change", () => { if(fileInput.files[0]) loadFile(fileInput.files[0]); });
+  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag")}));
+  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag")}));
+  drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+  function loadFile(file){
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){alert("Please choose a JPG, PNG or WebP image.");return;}
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{image=img;originalName=file.name.replace(/\.[^.]+$/,"")||"image";$("preview").src=url;$("width").value=img.naturalWidth;$("height").value=img.naturalHeight;$("fileInfo").textContent=`${file.name} · ${img.naturalWidth} × ${img.naturalHeight}px · ${(file.size/1024).toFixed(1)} KB`;drop.style.display="none";editor.style.display="grid";$("status").textContent="Image ready to resize.";};
+    img.onerror=()=>{URL.revokeObjectURL(url);alert("This image could not be opened.");};img.src=url;
+  }
+  $("width").addEventListener("input",()=>{if(image&&$("lock").checked){const w=Number($("width").value);if(w>0)$("height").value=Math.max(1,Math.round(w*image.naturalHeight/image.naturalWidth));}});
+  $("height").addEventListener("input",()=>{if(image&&$("lock").checked){const h=Number($("height").value);if(h>0)$("width").value=Math.max(1,Math.round(h*image.naturalWidth/image.naturalHeight));}});
+  $("preset").addEventListener("change",()=>{if(!$("preset").value)return;const [w,h]=$("preset").value.split("x").map(Number);$("lock").checked=false;$("width").value=w;$("height").value=h;});
+  $("quality").addEventListener("input",()=>$("qualityValue").textContent=$("quality").value+"%");
+  $("download").addEventListener("click",()=>{
+    if(!image)return;const w=Number($("width").value),h=Number($("height").value);
+    if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000){$("status").textContent="Enter dimensions between 1 and 12,000 pixels.";return;}
+    const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d");
+    const type=$("format").value;if(type==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);}
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(image,0,0,w,h);
+    const quality=Number($("quality").value)/100;
+    canvas.toBlob(blob=>{if(!blob){$("status").textContent="Could not create image. Try another format.";return;}
+      const a=document.createElement("a"),url=URL.createObjectURL(blob),ext=type.split("/")[1];a.href=url;a.download=`${originalName}-${w}x${h}.${ext==="jpeg"?"jpg":ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent=`Done! Your ${w} × ${h} image is downloading.`;
+    },type,quality);
+  });
+  $("reset").addEventListener("click",()=>{image=null;fileInput.value="";editor.style.display="none";drop.style.display="flex";$("status").textContent="";});
+})();
+</script>
+</body>
+</html>'''
+path = Path("/mnt/data/pixelshift-image-resizer.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path} ({path.stat().st_size:,} bytes)")
